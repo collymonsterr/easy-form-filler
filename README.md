@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="icons/icon-128.png" width="96" alt="Easy Form Filler icon">
+<img src="icons/icon-128.png" width="96" alt="Simple Form Filler icon">
 
-# Easy Form Filler
+# Simple Form Filler
 
 **One click, and the form fills itself in.**
 
-[**Download**](https://github.com/collymonsterr/easy-form-filler/archive/refs/heads/main.zip) · [How to install](#install-it) · [Privacy](#your-privacy)
+[**Download**](https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip) · [How to install](#install-it) · [Privacy](#your-privacy)
 
 </div>
 
@@ -41,10 +41,10 @@ Nothing opens until you click the icon, so it stays out of the way of Chrome's o
 
 It isn't in the Chrome Web Store, so there are a few extra steps. It takes about two minutes.
 
-1. **[Download the zip file](https://github.com/collymonsterr/easy-form-filler/archive/refs/heads/main.zip)** and double-click it to unpack it.
-2. Move the `easy-form-filler-main` folder somewhere permanent, such as Documents. Chrome runs the extension from that folder, so don't move or delete it afterwards.
+1. **[Download the zip file](https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip)** and double-click it to unpack it.
+2. Move the `simple-form-filler-main` folder somewhere permanent, such as Documents. Chrome runs the extension from that folder, so don't move or delete it afterwards.
 3. In Chrome, go to `chrome://extensions` and switch on **Developer mode**, at the top right.
-4. Click **Load unpacked** and choose the `easy-form-filler-main` folder.
+4. Click **Load unpacked** and choose the `simple-form-filler-main` folder.
 
 A welcome page then opens and takes you through the rest.
 
@@ -54,9 +54,9 @@ A welcome page then opens and takes you through the rest.
 
 1. **Add your details** and click **Save and try it**. Leave out anything you'd rather not store, such as your birth date.
 2. **Try it** on the practice form that opens. Click any box and watch the rest fill in.
-3. **Pin it**, so it's easy to find: click the jigsaw icon at the top right of Chrome, then the pin next to Easy Form Filler.
+3. **Pin it**, so it's easy to find: click the jigsaw icon at the top right of Chrome, then the pin next to Simple Form Filler.
 
-If you already had other pages open, refresh them before you use it there. To change your details later, click the Easy Form Filler icon.
+If you already had other pages open, refresh them before you use it there. To change your details later, click the Simple Form Filler icon.
 
 Use **+ Another** to add a second email, phone or address. The first one is always filled in by default.
 
@@ -67,7 +67,7 @@ Use **+ Another** to add a second email, phone or address. The first one is alwa
 - Refresh the page and click a box again.
 - Click the icon, then **Fill this page now**.
 - If another autofill app pops up over the box, try turning off form filling in that app.
-- Still stuck? [Tell me which site it was](https://github.com/collymonsterr/easy-form-filler/issues). Please don't include your personal details, because anyone can read what's posted there.
+- Still stuck? [Tell me which site it was](https://github.com/collymonsterr/simple-form-filler/issues). Please don't include your personal details, because anyone can read what's posted there.
 
 Always look over a form before you send it, especially the birth date. It's filled in day first unless the form says otherwise.
 
@@ -80,4 +80,4 @@ Always look over a form before you send it, especially the birth date. It's fill
 
 ## Updating
 
-Download the zip again and replace the files inside your existing folder. Then click the circular arrow on the Easy Form Filler card at `chrome://extensions`. **Don't click Remove**, because that deletes your saved details.
+Download the zip again and replace the files inside your existing folder. Then click the circular arrow on the Simple Form Filler card at `chrome://extensions`. **Don't click Remove**, because that deletes your saved details.
