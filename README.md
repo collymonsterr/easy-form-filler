@@ -45,16 +45,18 @@ It isn't in the Chrome Web Store, so there are a few extra steps. It takes about
 2. Move the `easy-form-filler-main` folder somewhere permanent, such as Documents. Chrome runs the extension from that folder, so don't move or delete it afterwards.
 3. In Chrome, go to `chrome://extensions` and switch on **Developer mode**, at the top right.
 4. Click **Load unpacked** and choose the `easy-form-filler-main` folder.
-5. Click the jigsaw icon at the top right of Chrome and pin **Easy Form Filler**.
+
+A welcome page then opens and takes you through the rest.
 
 ## Set it up
 
 <img src="docs/details.png" width="300" align="right" alt="The screen where you enter your details">
 
-1. Click the Easy Form Filler icon.
-2. Type in your details and click **Save**. Leave out anything you'd rather not store, such as your birth date.
-3. Refresh any pages you already had open.
-4. Click a box on any form.
+1. **Add your details** and click **Save and try it**. Leave out anything you'd rather not store, such as your birth date.
+2. **Try it** on the practice form that opens. Click any box and watch the rest fill in.
+3. **Pin it**, so it's easy to find: click the jigsaw icon at the top right of Chrome, then the pin next to Easy Form Filler.
+
+If you already had other pages open, refresh them before you use it there. To change your details later, click the Easy Form Filler icon.
 
 Use **+ Another** to add a second email, phone or address. The first one is always filled in by default.
 

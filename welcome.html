@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Welcome to Easy Form Filler</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="details.css">
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui; color: #222; background: #eef1f5; }
+  main { max-width: 520px; margin: 32px auto; padding: 28px 32px; background: #fff; border: 1px solid #dde; border-radius: 14px; }
+  h1 { margin: 4px 0 8px; font-size: 24px; }
+  .step { margin: 0; font-size: 13px; font-weight: 600; color: #1a5fd0; min-height: 0; }
+  .lead { margin: 0 0 16px; font-size: 16px; color: #444; }
+</style>
+<main>
+  <img src="icons/icon-128.png" width="56" height="56" alt="">
+  <p class="step">Step 1 of 3</p>
+  <h1>Add your details</h1>
+  <p class="lead">Type them in once and click Save. Leave out anything you'd rather not store. They stay in Chrome on this computer.</p>
+  <form id="details" autocomplete="off"></form>
+</main>
+<script src="profile.js"></script>
+<script src="details.js"></script>
+<script src="welcome.js"></script>
+</html>

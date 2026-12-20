@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Try Easy Form Filler</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="details.css">
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui; color: #222; background: #eef1f5; }
+  main { max-width: 520px; margin: 32px auto; padding: 28px 32px; background: #fff; border: 1px solid #dde; border-radius: 14px; }
+  h1 { margin: 4px 0 8px; font-size: 24px; }
+  .step { margin: 0; font-size: 13px; font-weight: 600; color: #1a5fd0; min-height: 0; }
+  .lead { margin: 0 0 16px; font-size: 16px; color: #444; }
+  section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e3e3e3; }
+  [hidden] { display: none; }
+  .good { padding: 10px 14px; font-size: 15px; color: #14532d; background: #e7f6ec; border-radius: 8px; }
+  ol { margin: 0 0 12px; padding-left: 22px; }
+</style>
+<main>
+  <section>
+    <p class="step">Step 2 of 3</p>
+    <h1>Try it</h1>
+    <p class="lead" id="lead">This is a practice form. Click any box and watch the rest fill in. Nothing here is sent anywhere.</p>
+    <p id="empty" class="lead" hidden>You haven't saved any details yet. <a href="welcome.html">Add your details first</a></p>
+    <form id="form" autocomplete="off">
+      <div class="row">
+        <label>First name <input name="firstName"></label>
+        <label>Last name <input name="lastName"></label>
+      </div>
+      <div class="row">
+        <label>Email <input name="email"></label>
+        <label>Phone <input name="phone"></label>
+      </div>
+      <label>Date of birth <input name="dob" placeholder="DD/MM/YYYY"></label>
+      <label>Address line 1 <input name="address1"></label>
+      <label>Address line 2 <input name="address2"></label>
+      <div class="row">
+        <label>Town or city <input name="city"></label>
+        <label>County <input name="county"></label>
+      </div>
+      <div class="row">
+        <label>Postcode or Eircode <input name="postcode"></label>
+        <label>Country <input name="country"></label>
+      </div>
+    </form>
+    <p id="worked" class="good" role="status" hidden>It works! Any box you left out stays empty.</p>
+    <p id="swap" hidden>You've saved more than one of something. Click into that box, then click the small blue arrow on its corner to pick another.</p>
+  </section>
+  <section id="finish" hidden>
+    <p class="step">Step 3 of 3</p>
+    <h1>Keep it handy</h1>
+    <div id="pin">
+      <p class="lead">Pin the icon so you can change your details later:</p>
+      <ol>
+        <li>Click the jigsaw icon at the top right of Chrome.</li>
+        <li>Click the pin next to Easy Form Filler.</li>
+      </ol>
+    </div>
+    <p id="pinned" class="good" role="status" hidden>It's pinned. Click its icon at the top right of Chrome to change your details.</p>
+    <p class="lead">You're ready to go. If you already had other pages open, refresh them first.</p>
+  </section>
+</main>
+<script src="profile.js"></script>
+<script src="fill.js"></script>
+<script src="swap.js"></script>
+<script src="practice.js"></script>
+</html>

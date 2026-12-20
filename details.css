@@ -1,0 +1,19 @@
+/* Shared by the pop-up, the welcome page and the practice form. */
+h2 { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid #e3e3e3; font-size: 14px; }
+label { display: block; margin-bottom: 8px; font-size: 12px; color: #555; }
+input { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; padding: 6px 8px;
+        font: 14px system-ui; color: #222; background: #fff; border: 1px solid #bbb; border-radius: 6px; }
+fieldset { margin: 0 0 8px; padding: 0; border: 0; }
+legend { padding: 0; font-size: 12px; color: #555; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.row.three { grid-template-columns: 1fr 1fr 1.4fr; }
+.main { width: 100%; padding: 9px; font: 600 14px system-ui; color: #fff; background: #1a5fd0;
+        border: 0; border-radius: 6px; cursor: pointer; }
+.link { padding: 2px 0; font: 13px system-ui; color: #1a5fd0; background: none; border: 0; cursor: pointer; }
+.actions { display: flex; gap: 14px; justify-content: flex-end; margin: -4px 0 8px; }
+details { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; }
+summary { cursor: pointer; }
+details[open] summary { margin-bottom: 8px; }
+p { margin: 8px 0 12px; font-size: 12px; color: #555; min-height: 15px; }
+#save { margin-top: 16px; }
+.foot { text-align: center; }
