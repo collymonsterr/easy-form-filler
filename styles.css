@@ -1,0 +1,134 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f7f2;
+  --ink: #17243b;
+  --muted: #46546b;
+  --blue: #174eae;
+  --blue-dark: #133a82;
+  --line: #d7dddf;
+  --white: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+}
+
+* { box-sizing: border-box }
+body, figure, h1, h2, p { margin: 0 }
+a { color: inherit }
+a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+
+.wrap { width: min(1120px, calc(100% - 88px)); margin-inline: auto }
+
+.site-header, .site-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.site-header { min-height: 83px; border-bottom: 1px solid var(--line) }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  text-decoration: none;
+}
+nav { display: flex; flex-wrap: wrap; gap: 26px; font-size: .9rem }
+nav a { text-decoration: none }
+nav a:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 4px }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 7vw, 106px);
+  padding-block: 74px 84px;
+}
+h1 {
+  font-size: clamp(3.2rem, 6.05vw, 5.5rem);
+  font-weight: 770;
+  letter-spacing: -.079em;
+  line-height: .96;
+}
+h1 span { display: block; color: var(--blue) }
+.hero-copy > p:not(.privacy-note) {
+  max-width: 24rem;
+  margin-top: 25px;
+  color: var(--muted);
+  font-size: 1.16rem;
+}
+.hero-links, .button {
+  display: inline-flex;
+  align-items: center;
+}
+.hero-links { flex-wrap: wrap; gap: 14px 22px; margin-top: 26px }
+.button {
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 17px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 650;
+  text-decoration: none;
+}
+.button:hover { background: var(--blue-dark) }
+.text-link { padding-block: 10px; font-size: .94rem; font-weight: 650; text-decoration: none }
+.privacy-note { margin-top: 18px; color: var(--muted); font-size: .88rem }
+
+.demo {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #d5dfe9;
+  border-radius: 18px;
+  background: #e8eff7;
+  box-shadow: 0 18px 48px #243a5a18;
+}
+.demo img { display: block; width: 100%; height: auto; border-radius: 8px }
+figcaption { padding-inline: 5px; color: var(--muted); font-size: .81rem }
+
+.support-band { border-block: 1px solid var(--line); background: var(--white); scroll-margin-top: 12px }
+.support {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1fr);
+  gap: clamp(36px, 8vw, 100px);
+  padding-block: 64px 72px;
+}
+h2 { font-size: clamp(2.4rem, 4vw, 3.55rem); line-height: 1.05; letter-spacing: -.063em }
+.support-copy p { margin-block: 15px 20px; color: var(--muted); max-width: 25rem }
+.button-outline { background: transparent; color: var(--blue); border-color: #aac0e5 }
+.button-outline:hover { background: #edf3fd }
+.questions { border-top: 1px solid var(--line) }
+details { border-bottom: 1px solid var(--line); padding-block: 15px }
+summary { cursor: pointer; font-weight: 680 }
+summary::marker { color: var(--blue) }
+details p { margin-top: 8px; padding-left: 18px; color: var(--muted) }
+.site-footer { padding-block: 24px; color: var(--muted); font-size: .88rem }
+.site-footer > span { font-weight: 650 }
+
+@media (max-width: 820px) {
+  .wrap { width: min(650px, calc(100% - 48px)) }
+  .hero, .support { grid-template-columns: 1fr }
+  .hero { gap: 36px; padding-block: 48px 56px }
+  .demo { max-width: 520px }
+  .support { gap: 28px; padding-block: 48px }
+}
+
+@media (max-width: 440px) {
+  .wrap { width: calc(100% - 36px) }
+  .site-header { min-height: 67px; gap: 8px }
+  .brand { gap: 6px; font-size: .86rem }
+  .brand img { width: 27px; height: 27px }
+  nav { gap: 11px; font-size: .83rem }
+  h1 { font-size: clamp(2.75rem, 12vw, 3.3rem) }
+  .site-footer { align-items: flex-start }
+}
