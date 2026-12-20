@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Easy Form Filler</title>
+<style>
+  html { width: 356px; overflow-x: hidden; } /* leaves room for the scroll bar */
+  body { width: 340px; margin: 0; padding: 14px; box-sizing: border-box; font: 14px system-ui; color: #222; background: #fff; }
+  h2 { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid #e3e3e3; font-size: 14px; }
+  label { display: block; margin-bottom: 8px; font-size: 12px; color: #555; }
+  input { display: block; width: 100%; box-sizing: border-box; margin-top: 2px; padding: 6px 8px;
+          font: 14px system-ui; color: #222; background: #fff; border: 1px solid #bbb; border-radius: 6px; }
+  fieldset { margin: 0 0 8px; padding: 0; border: 0; }
+  legend { padding: 0; font-size: 12px; color: #555; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .row.three { grid-template-columns: 1fr 1fr 1.4fr; }
+  .main { width: 100%; padding: 9px; font: 600 14px system-ui; color: #fff; background: #1a5fd0;
+          border: 0; border-radius: 6px; cursor: pointer; }
+  .link { padding: 2px 0; font: 13px system-ui; color: #1a5fd0; background: none; border: 0; cursor: pointer; }
+  .actions { display: flex; gap: 14px; justify-content: flex-end; margin: -4px 0 8px; }
+  details { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; }
+  summary { cursor: pointer; }
+  details[open] summary { margin-bottom: 8px; }
+  p { margin: 8px 0 12px; font-size: 12px; color: #555; min-height: 15px; }
+  #save { margin-top: 16px; }
+</style>
+<button id="fill" class="main">Fill this page now</button>
+<p id="status" role="status">Click any box on a form to fill it in.</p>
+<form id="details" autocomplete="off">
+  <h2>About you</h2>
+  <div class="row">
+    <label>First name <input name="first"></label>
+    <label>Last name <input name="last"></label>
+  </div>
+  <fieldset>
+    <legend>Birth date (optional)</legend>
+    <div class="row three">
+      <input name="day" inputmode="numeric" maxlength="2" placeholder="Day" aria-label="Day">
+      <input name="month" inputmode="numeric" maxlength="2" placeholder="Month" aria-label="Month, as a number">
+      <input name="year" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year">
+    </div>
+  </fieldset>
+  <h2>Contact</h2>
+  <div data-list="emails"></div>
+  <button type="button" class="link" data-add="emails">+ Another email</button>
+  <div data-list="phones" style="margin-top: 10px"></div>
+  <button type="button" class="link" data-add="phones">+ Another phone</button>
+  <h2>Address</h2>
+  <div data-list="addresses"></div>
+  <button type="button" class="link" data-add="addresses">+ Another address</button>
+  <button id="save" class="main">Save</button>
+  <p id="saved" role="status"></p>
+</form>
+<script src="profile.js"></script>
+<script src="popup.js"></script>

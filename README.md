@@ -1,0 +1,81 @@
+<div align="center">
+
+<img src="icons/icon-128.png" width="96" alt="Easy Form Filler icon">
+
+# Easy Form Filler
+
+**One click, and the form fills itself in.**
+
+[**Download**](https://github.com/collymonsterr/easy-form-filler/archive/refs/heads/main.zip) · [How to install](#install-it) · [Privacy](#your-privacy)
+
+</div>
+
+Does it drive you mad that you *still* have to type in your name, email, phone and address, because Google's autofill and all those other apps can't ever seem to get it right?
+
+Well, this is the simple answer.
+
+Type your details in once. After that, click any box on a form and the rest fills in.
+
+| Before | After one click |
+|---|---|
+| <img src="docs/before.png" alt="An empty delivery form"> | <img src="docs/after.png" alt="The same form with name, email, phone and address filled in"> |
+
+## More than one address? No problem
+
+Save a second email, phone or address, and a small blue icon appears on the corner of that box when you click into it. Click the icon and pick another. Swap just the phone number, just the email, or the whole address.
+
+| Click the little icon | Pick another |
+|---|---|
+| <img src="docs/icon.png" alt="A small blue arrow icon on the corner of the address box"> | <img src="docs/swap.png" alt="A list of three saved addresses under the address box"> |
+
+Nothing opens until you click the icon, so it stays out of the way of Chrome's own suggestions.
+
+## What it does
+
+- **Fills in** your name, birth date, email, phone and address.
+- **Copes with awkward forms**, including drop-down menus, badly labelled boxes, and Eircodes as well as postcodes.
+- **Waits for your click.** Opening a page never gives your details away.
+- **Leaves things alone** when it should: passwords, bank cards, and anything you've already typed.
+
+## Install it
+
+It isn't in the Chrome Web Store, so there are a few extra steps. It takes about two minutes.
+
+1. **[Download the zip file](https://github.com/collymonsterr/easy-form-filler/archive/refs/heads/main.zip)** and double-click it to unpack it.
+2. Move the `easy-form-filler-main` folder somewhere permanent, such as Documents. Chrome runs the extension from that folder, so don't move or delete it afterwards.
+3. In Chrome, go to `chrome://extensions` and switch on **Developer mode**, at the top right.
+4. Click **Load unpacked** and choose the `easy-form-filler-main` folder.
+5. Click the jigsaw icon at the top right of Chrome and pin **Easy Form Filler**.
+
+## Set it up
+
+<img src="docs/details.png" width="300" align="right" alt="The screen where you enter your details">
+
+1. Click the Easy Form Filler icon.
+2. Type in your details and click **Save**. Leave out anything you'd rather not store, such as your birth date.
+3. Refresh any pages you already had open.
+4. Click a box on any form.
+
+Use **+ Another** to add a second email, phone or address. The first one is always filled in by default.
+
+<br clear="right">
+
+## If a form doesn't fill in
+
+- Refresh the page and click a box again.
+- Click the icon, then **Fill this page now**.
+- If another autofill app pops up over the box, try turning off form filling in that app.
+- Still stuck? [Tell me which site it was](https://github.com/collymonsterr/easy-form-filler/issues). Please don't include your personal details, because anyone can read what's posted there.
+
+Always look over a form before you send it, especially the birth date. It's filled in day first unless the form says otherwise.
+
+## Your privacy
+
+- Your details are saved in Chrome on your own computer. The extension doesn't send them anywhere, and there's no account and no tracking.
+- Once a form is filled in, that website can see what's in it, just as if you'd typed it.
+- Chrome warns that the extension can read and change data on websites. It needs that to find the boxes and fill them in.
+- This isn't a password manager. Don't use it to store passwords or card numbers.
+
+## Updating
+
+Download the zip again and replace the files inside your existing folder. Then click the circular arrow on the Easy Form Filler card at `chrome://extensions`. **Don't click Remove**, because that deletes your saved details.
