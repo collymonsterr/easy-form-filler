@@ -1,75 +1,238 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="google-site-verification" content="l2LKfcRkdDcWQzCUfOgdgcVwHYBcDBQIEqUlIJ1kpL0">
-  <meta name="description" content="Simple Form Filler is a Chrome extension that fills in online forms with the details you’ve saved. Find installation instructions, support and the privacy policy.">
-  <meta name="theme-color" content="#f6f7f2">
-  <title>Simple Form Filler — Chrome extension and support</title>
-  <link rel="icon" href="assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="l2LKfcRkdDcWQzCUfOgdgcVwHYBcDBQIEqUlIJ1kpL0">
+<title>Simple Form Filler: one click, and the form fills itself in</title>
+<meta name="description" content="A free Chrome extension. Type your name, email, phone and address in once, then click any box on a form and the rest fills in. Your details stay on your computer.">
+<link rel="icon" href="assets/icon-32.png">
+<style>
+  :root { --blue: #1a5fd0; --ink: #1d2430; --soft: #556070; --line: #e3e7ee; --bg: #f5f7fa; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+  a { color: var(--blue); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; gap: 10px; height: 60px; }
+  header.top img { width: 28px; height: 28px; }
+  header.top b { font-size: 17px; }
+  header.top nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
+  header.top nav a { color: var(--soft); text-decoration: none; }
+  header.top nav a:hover { color: var(--blue); }
+
+  .hero { background: var(--blue); color: #fff; text-align: center; padding: 64px 0 0; overflow: hidden; }
+  .hero h1 { margin: 0 auto 22px; max-width: 780px; font-size: clamp(34px, 5vw, 52px); line-height: 1.28; letter-spacing: -0.01em; }
+  .hero p.lead { margin: 0 auto 34px; max-width: 640px; font-size: 20px; line-height: 1.7; color: #dfe9fb; }
+  .btn { display: inline-block; padding: 13px 26px; font-weight: 600; font-size: 17px; border-radius: 10px; text-decoration: none; }
+  .btn.white { background: #fff; color: var(--blue); }
+  .btn.ghost { color: #fff; border: 2px solid rgba(255,255,255,.55); margin-left: 10px; }
+  .hero small { display: block; margin: 14px 0 40px; color: #c6d7f6; font-size: 14px; }
+  .shots { display: flex; gap: 24px; justify-content: center; align-items: flex-end; }
+  .shots figure { margin: 0; flex: 0 1 440px; }
+  .shots img { width: 100%; display: block; border-radius: 12px 12px 0 0; box-shadow: 0 -4px 30px rgba(0,0,0,.18); }
+  .shots figcaption { font-size: 14px; color: #dfe9fb; margin-bottom: 10px; font-weight: 600; }
+
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg); }
+  h2 { margin: 0 0 10px; font-size: 32px; line-height: 1.2; text-align: center; }
+  .sub { margin: 0 auto 40px; max-width: 640px; text-align: center; color: var(--soft); }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: step; }
+  .steps > div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 26px; }
+  .steps > div::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 12px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; }
+  .steps h3, .grid h3 { margin: 0 0 6px; font-size: 19px; }
+  .steps p, .grid p { margin: 0; color: var(--soft); font-size: 16px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .split.wide { grid-template-columns: 0.8fr 1.2fr; }
+  .split.flip > :first-child { order: 2; }
+  .split h2, .split .sub { text-align: left; margin-left: 0; }
+  .split img { width: 100%; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(20,40,80,.08); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair figure { margin: 0; }
+  .pair figcaption { font-size: 14px; color: var(--soft); margin-top: 6px; text-align: center; }
+  ul.ticks { list-style: none; padding: 0; margin: 0; }
+  ul.ticks li { position: relative; padding-left: 30px; margin-bottom: 10px; }
+  ul.ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid > div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .grid .ico { font-size: 26px; line-height: 1; margin-bottom: 10px; }
+
+  .tall { max-height: 520px; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); }
+  .tall img { border: 0; border-radius: 0; box-shadow: none; }
+
+  .install ol { padding-left: 22px; margin: 0; }
+  .install li { margin-bottom: 10px; }
+  .note { margin-top: 18px; padding: 14px 18px; background: #fff7e0; border: 1px solid #f1dc9b; border-radius: 10px; font-size: 15px; }
+  code { background: #eef1f5; padding: 2px 6px; border-radius: 5px; font-size: 15px; }
+
+  .faq { max-width: 760px; margin: 0 auto; }
+  .faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 18px; }
+  .faq details p { margin: 10px 0 0; color: var(--soft); }
+
+  .cta { background: var(--blue); color: #fff; text-align: center; }
+  .cta .sub { color: #dfe9fb; }
+  footer { padding: 28px 0; font-size: 14px; color: var(--soft); border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; }
+  footer .wrap span { margin-right: auto; }
+
+  @media (max-width: 800px) {
+    header.top nav { display: none; }
+    .steps, .grid, .split, .split.wide, .pair { grid-template-columns: 1fr; }
+    .split.flip > :first-child { order: 0; }
+    .shots figure:first-child { display: none; }
+    .btn.ghost { margin: 12px 0 0; }
+    section { padding: 52px 0; }
+  }
+</style>
 </head>
 <body>
-  <header class="site-header wrap">
-    <a class="brand" href="./">
-      <img src="assets/icon.png" alt="" width="34" height="34">
-      <span>Simple Form Filler</span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="#support">Support</a>
-      <a href="https://github.com/collymonsterr/simple-form-filler/blob/main/PRIVACY.md">Privacy</a>
+
+<header class="top">
+  <div class="wrap">
+    <img src="assets/icon.png" alt="">
+    <b>Simple Form Filler</b>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+      <a href="#faq">Help</a>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <section class="hero wrap" aria-labelledby="headline">
-      <div class="hero-copy">
-        <h1 id="headline">Fill in forms <span>in one click.</span></h1>
-        <p>Save your name, email, phone and address once. Click into a form field to fill in the details you’ve saved.</p>
-        <div class="hero-links">
-          <a class="button" href="https://github.com/collymonsterr/simple-form-filler#install-it">Installation guide</a>
-          <a class="text-link" href="#support">Get help</a>
-        </div>
-        <p class="privacy-note">Your saved profile stays in Chrome on your device.</p>
-      </div>
-      <figure class="demo">
-        <img src="assets/form-filled.png" width="1520" height="1344" alt="An example delivery form filled in with a sample name, email, phone and address.">
-        <figcaption>Example delivery form after one click</figcaption>
-      </figure>
-    </section>
+<div class="hero">
+  <div class="wrap">
+    <h1>One click, and the form fills itself in</h1>
+    <p class="lead">Still typing your name, email, phone and address into every form, because autofill never quite gets it right? Type them in once. After that, click any box and the rest fills in.</p>
+    <a class="btn white" href="#install">Add it to Chrome, free</a>
+    <a class="btn ghost" href="#how">See how it works</a>
+    <small>Free · No account · Your details never leave your computer</small>
+    <div class="shots">
+      <figure><figcaption>Before</figcaption><img src="assets/before.png" alt="An empty delivery form"></figure>
+      <figure><figcaption>After one click</figcaption><img src="assets/after.png" alt="The same form with name, email, phone and address filled in"></figure>
+    </div>
+  </div>
+</div>
 
-    <section class="support-band" id="support" aria-labelledby="support-title">
-      <div class="support wrap">
-        <div class="support-copy">
-          <h2 id="support-title">Support</h2>
-          <p>Still stuck? Tell us which site or form you were using. GitHub issues are public, so leave out any personal details.</p>
-          <a class="button button-outline" href="https://github.com/collymonsterr/simple-form-filler/issues">Report an issue</a>
-        </div>
-        <div class="questions">
-          <details open>
-            <summary>A form isn’t filling in</summary>
-            <p>Refresh the page and click into a field. If it’s still empty, open Simple Form Filler from the Chrome toolbar and choose <strong>Fill this page now</strong>.</p>
-          </details>
-          <details>
-            <summary>Change or add saved details</summary>
-            <p>Open Simple Form Filler from the toolbar, edit your details and save. Use <strong>+ Another</strong> to add a second email, phone number or address.</p>
-          </details>
-          <details>
-            <summary>Delete saved details</summary>
-            <p>Clear the fields in Simple Form Filler and save. Removing the extension also clears its local storage.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-  </main>
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Set up takes about a minute. A short guide opens the moment you install it.</p>
+    <div class="steps">
+      <div><h3>Add your details once</h3><p>Your name, email, phone and address. Your birth date too, if you want. Leave out anything you'd rather not store.</p></div>
+      <div><h3>Click any box on a form</h3><p>Shopping, bookings, sign-ups, deliveries. Click into a box and every box it knows fills in at once.</p></div>
+      <div><h3>Check it and send</h3><p>Look it over, change anything you like, and submit. Anything you've typed yourself is left exactly as it is.</p></div>
+    </div>
+  </div>
+</section>
 
-  <footer class="site-footer wrap">
+<section class="alt">
+  <div class="wrap split wide">
+    <div>
+      <h2>More than one address? Just swap it</h2>
+      <p class="sub">Home and work. Your own address and a parent's. A personal email and a work one.</p>
+      <ul class="ticks">
+        <li>Save as many emails, phones and addresses as you need.</li>
+        <li>A small blue arrow appears on the corner of the box. Click it and pick another.</li>
+        <li>Swap just the phone, just the email, or the whole address in one go.</li>
+        <li>A "confirm your email" box changes to match, so the two never disagree.</li>
+        <li>Nothing pops up until you click the arrow, so it never gets in the way of Chrome's own suggestions.</li>
+      </ul>
+    </div>
+    <div class="pair">
+      <figure><img src="assets/arrow.png" alt="A small blue arrow icon on the corner of the address box"><figcaption>Click the little arrow</figcaption></figure>
+      <figure><img src="assets/swap.png" alt="A list of three saved addresses under the address box"><figcaption>Pick another</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Built for real forms, not perfect ones</h2>
+    <p class="sub">Most autofill gives up when a form is badly built. This one reads the page the way you do.</p>
+    <div class="grid">
+      <div><div class="ico">🏷️</div><h3>Badly labelled boxes</h3><p>It reads the words next to a box, not just the hidden code behind it, so older and home-made forms work too.</p></div>
+      <div><div class="ico">🔽</div><h3>Drop-down menus</h3><p>Country and county menus are picked for you. "UK", "GB" and "United Kingdom" all match, and so do "County Durham" and "Durham".</p></div>
+      <div><div class="ico">📮</div><h3>Postcodes and Eircodes</h3><p>Works with UK postcodes, Irish Eircodes and US zip codes, plus address lines, town and county.</p></div>
+      <div><div class="ico">🎂</div><h3>Birth dates, any layout</h3><p>One box, or separate day, month and year boxes or menus. It fills them day first unless the form asks otherwise.</p></div>
+      <div><div class="ico">📦</div><h3>Delivery and billing</h3><p>When a form asks for two addresses, it keeps each one whole, so lines from different addresses never get mixed.</p></div>
+      <div><div class="ico">📞</div><h3>Fussy phone boxes</h3><p>If a box won't accept spaces or brackets, it puts in just the digits. If something won't fit, it leaves the box empty rather than cut it short.</p></div>
+      <div><div class="ico">👆</div><h3>Waits for your click</h3><p>Opening a page never fills anything in. Nothing happens until you click a box or press "Fill this page now".</p></div>
+      <div><div class="ico">🔒</div><h3>Leaves the wrong boxes alone</h3><p>Passwords, bank cards, promo codes, company names, search boxes and hidden boxes are never touched.</p></div>
+      <div><div class="ico">✍️</div><h3>Respects what you typed</h3><p>Any box you've already filled in yourself stays exactly as you left it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="privacy">
+  <div class="wrap split flip">
+    <div>
+      <h2>Your details stay on your computer</h2>
+      <p class="sub">There's no account to create and nothing to sign in to.</p>
+      <ul class="ticks">
+        <li>Your details are saved in Chrome on your own computer. The extension never sends them anywhere.</li>
+        <li>No tracking, no analytics, no adverts. Your details are never sold.</li>
+        <li>Once a form is filled in, that website sees what's in it, just as if you'd typed it.</li>
+        <li>Chrome warns that it "can read and change data on websites". It needs that to find the boxes and fill them in, and it only does so when you click.</li>
+        <li>It isn't a password manager. Don't use it for passwords or card numbers.</li>
+      </ul>
+      <p style="margin-top:18px"><a href="https://github.com/collymonsterr/simple-form-filler/blob/main/PRIVACY.md">Read the full privacy policy</a></p>
+    </div>
+    <div class="tall"><img src="assets/details.png" alt="The screen where you enter your details"></div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap install" style="max-width:760px">
+    <h2>Install it</h2>
+    <p class="sub">It's on its way to the Chrome Web Store. Until then, you can install it straight from here in about two minutes.</p>
+    <ol>
+      <li><a href="https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip"><b>Download the zip file</b></a> and double-click it to unpack it.</li>
+      <li>Move the <code>simple-form-filler-main</code> folder somewhere permanent, such as Documents. Chrome runs the extension from that folder, so don't move or delete it afterwards.</li>
+      <li>In Chrome, go to <code>chrome://extensions</code> and switch on <b>Developer mode</b>, at the top right.</li>
+      <li>Click <b>Load unpacked</b> and choose the <code>simple-form-filler-main</code> folder.</li>
+    </ol>
+    <p>A welcome page then opens and takes you through the rest: add your details, try the practice form, and pin the icon so it's easy to find.</p>
+    <div class="note"><b>Updating:</b> download the zip again and replace the files in your existing folder, then click the circular arrow on the Simple Form Filler card at <code>chrome://extensions</code>. Don't click Remove, because that deletes your saved details.</div>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="wrap">
+    <h2 style="margin-bottom:30px">Questions and help</h2>
+    <div class="faq">
+      <details><summary>Is it free?</summary><p>Yes. No account, no subscription and no adverts.</p></details>
+      <details><summary>How is this different from Chrome's own autofill?</summary><p>Chrome's autofill depends on the website labelling its boxes properly, and often fills only some of them or picks the wrong address. Simple Form Filler reads the form the way a person does, fills every box it can with one click, and lets you swap between saved addresses, emails and phones.</p></details>
+      <details><summary>A form didn't fill in. What do I do?</summary><p>Refresh the page and click a box again. If that doesn't work, click the Simple Form Filler icon, then <b>Fill this page now</b>. If another autofill app pops up over the box, try turning off form filling in that app. Pages that were already open when you installed it need a refresh first.</p></details>
+      <details><summary>How do I change my details?</summary><p>Click the Simple Form Filler icon at the top right of Chrome. Change anything and click Save. Use <b>+ Another</b> to add a second email, phone or address. The first one is always filled in by default.</p></details>
+      <details><summary>Does it work on every website?</summary><p>It works on most forms, including older and badly built ones. If you find one that doesn't, <a href="https://github.com/collymonsterr/simple-form-filler/issues">tell us which site it was</a>. Please don't include your personal details, because anyone can read what's posted there.</p></details>
+      <details><summary>Should I still check the form?</summary><p>Always. Look it over before you send it, especially the birth date, which is filled in day first unless the form says otherwise.</p></details>
+      <details><summary>How do I remove my details?</summary><p>Clear the boxes and click Save, or remove the extension from Chrome, which deletes everything it saved.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Stop typing the same thing into every form</h2>
+    <p class="sub">Free, private, and set up in a minute.</p>
+    <a class="btn white" href="#install">Add it to Chrome</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
     <span>Simple Form Filler</span>
-    <nav aria-label="Footer navigation">
-      <a href="https://github.com/collymonsterr/simple-form-filler">Source on GitHub</a>
-      <a href="https://github.com/collymonsterr/simple-form-filler/blob/main/PRIVACY.md">Privacy policy</a>
-    </nav>
-  </footer>
+    <a href="https://github.com/collymonsterr/simple-form-filler/blob/main/PRIVACY.md">Privacy policy</a>
+    <a href="https://github.com/collymonsterr/simple-form-filler/issues">Support</a>
+    <a href="https://github.com/collymonsterr/simple-form-filler">Source code</a>
+  </div>
+</footer>
+
 </body>
 </html>
