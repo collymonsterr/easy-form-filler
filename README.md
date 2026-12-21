@@ -6,7 +6,7 @@
 
 **One click, and the form fills itself in.**
 
-[**Download**](https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip) · [How to install](#install-it) · [Privacy](#your-privacy)
+[**Website**](https://collymonsterr.github.io/simple-form-filler/) · [**Download**](https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip) · [How to install](#install-it) · [Privacy](#your-privacy)
 
 </div>
 
