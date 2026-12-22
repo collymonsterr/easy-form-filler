@@ -1,5 +1,5 @@
-// Click into any box and the empty boxes I have details for in that form get filled.
-// Nothing is filled until I click, and hidden boxes are never filled.
+// Click any box and the empty boxes I have details for in that form get filled.
+// Nothing is filled until I click, other forms are left alone, and hidden boxes are never filled.
 
 const AUTOCOMPLETE = {
   'name': 'full', 'given-name': 'first', 'family-name': 'last', 'email': 'email',
@@ -387,25 +387,80 @@ function needsFilling(el, kind, found) {
   return phone ? !editedByMe.has(el) && needsFilling(phone, 'phone', found) : isEmpty(el);
 }
 
+// Fills the boxes in "fields" and returns how many it filled. "around" is explained at formOf.
 // how: 'click' (I clicked a box) or 'button' (Fill this page now)
-async function fill(fields, how) {
+async function fill({ fields, around }, how) {
   const profile = await loadProfile();
-  if (!profile) return;
+  if (!profile) return 0;
   if (chosenFor !== location.pathname) { // a new page goes back to the defaults
     chosen = {};
     chosenFor = location.pathname;
   }
   const details = detailsFor(profile, chosen);
-  const found = identifyAll(fields);
+  const found = identifyAll(around);
+  let filled = 0;
   // Phones go last, because the country and code boxes decide how the number is written.
   const inOrder = [...found.filter(([, kind]) => kind !== 'phone'), ...found.filter(([, kind]) => kind === 'phone')];
   for (const [el, kind] of inOrder) {
-    if (!needsFilling(el, kind, found)) continue;
-    if (how !== 'button' && editedByMe.has(el)) continue;
+    if (!fields.includes(el) || !needsFilling(el, kind, found)) continue;
+    // The button refills a box I emptied, but a drop-down can't show whether I chose its first option.
+    if (editedByMe.has(el) && (how !== 'button' || el.tagName === 'SELECT')) continue;
     const value = valueFor(kind, el, details, found);
-    if (value) setValue(el, value, kind, details);
+    if (value && setValue(el, value, kind, details) && el.value) filled++;
   }
+  return filled;
 }
+
+// Some sites build forms without a <form> element, so the boxes that belong together have to
+// be worked out: the biggest part of the page around a box that doesn't look like two forms.
+// Boxes on either side of one of these edges never belong together.
+const EDGE = 'header, footer, nav, aside, dialog, [role="dialog"], [role="form"], [role="search"]';
+// A second box for the same thing, such as "Confirm email" or "Mobile", isn't a second form.
+const SECOND_BOX = /\b(confirm(ation)?|repeat|again|verify|re ?(enter|type)|mobile|cell|alternative|daytime|evening)\b/;
+
+const isSecondBox = (el) => SECOND_BOX.test(words([labelText(el) || nearbyText(el), el.getAttribute('aria-label'), el.placeholder, el.name, el.id].join(' ')));
+
+// Buttons with words on, such as "Send". Not the small ones inside a box, such as a calendar icon.
+const isFormButton = (el) => !el.form && isVisible(el)
+  && (el.getAttribute('type') === 'submit' || /\p{L}{2}/u.test(el.textContent));
+
+function looksLikeTwoForms(part, known, buttons) {
+  const seen = new Set();
+  for (const [el, kind] of known) {
+    if (!part.contains(el) || kind === 'dial' || isSecondBox(el)) continue;
+    const same = { street: 'line1', full: 'first' }[kind] || kind;
+    if (seen.has(same)) return true;
+    seen.add(same);
+  }
+  // Two separate parts that each have boxes and a button of their own.
+  const parts = buttons.filter((button) => part.contains(button)).map((button) => {
+    let own = button.parentNode;
+    while (own !== part && !known.some(([el]) => own.contains(el))) own = own.parentNode;
+    return own;
+  });
+  return parts.some((a) => parts.some((b) => !a.contains(b) && !b.contains(a)));
+}
+
+// The form a box is in. "fields" are the boxes that may be filled. "around" also has the ones next
+// to them, which only help to work out what to write: an Address box beside a City box leaves out the city.
+function formOf(el) {
+  if (el.form) return { fields: [...el.form.elements], around: [...el.form.elements] };
+  const root = el.getRootNode();
+  const edge = el.closest(EDGE);
+  const nearby = (selector) => [...root.querySelectorAll(selector)].filter((f) => !f.form && f.closest(EDGE) === edge);
+  const all = nearby(FIELDS);
+  const known = identifyAll(all);
+  const buttons = nearby('button, input[type="submit"], [role="button"]').filter(isFormButton);
+  let fields = [el];
+  for (let part = el.parentNode; part; part = part === edge ? null : part.parentNode) {
+    const inside = all.filter((f) => part.contains(f));
+    if (looksLikeTwoForms(part, known, buttons)) return { fields, around: inside };
+    fields = inside;
+  }
+  return { fields, around: fields };
+}
+
+const kindsIn = ({ fields }) => new Set(identifyAll(fields).map(([, kind]) => kind)).size;
 
 // A box I have no details for, such as Title or Company, can still set off the rest of its form.
 function isOrdinaryBox(el) {
@@ -413,24 +468,26 @@ function isOrdinaryBox(el) {
   return !/\bsearch\b/.test(words([el.name, el.id, el.placeholder, el.getAttribute('aria-label'), labelText(el)].join(' ')));
 }
 
-async function onEnter(event) {
-  const el = event.composedPath()[0];
-  // Ignore boxes the page selected by itself; wait for a real click or key press.
-  if (!event.isTrusted || !navigator.userActivation.isActive) return;
+// Only a real click counts. The page can move the cursor into a box by itself, and can
+// make clicks of its own, but Chrome doesn't mark those as trusted.
+async function onClick(event) {
+  const clicked = event.composedPath()[0];
+  const el = clicked.closest?.('select') || clicked; // a menu that's always open reports the option
+  if (!event.isTrusted || event.button !== 0) return;
   const known = identify(el);
   if (!known && !isOrdinaryBox(el)) return;
-  const fields = el.form
-    ? [...el.form.elements]
-    : [...el.getRootNode().querySelectorAll(FIELDS)].filter((f) => !f.form);
+  const form = formOf(el);
   // It has to look like a form about me, not a stray box.
-  if (!known && new Set(identifyAll(fields).map(([, kind]) => kind)).size < 2) return;
-  await fill(fields, 'click');
-  showSwapper(el, fields);
+  if (!known && kindsIn(form) < 2) return;
+  await fill(form, 'click');
+  showSwapper(el, form);
 }
 
-document.addEventListener('focusin', onEnter, true);
-// Also on click, for boxes where the page had already placed the cursor.
-document.addEventListener('click', onEnter, true);
+document.addEventListener('click', onClick, true);
+// Pressing on a drop-down opens its menu straight away, and the click may not come until the menu closes.
+document.addEventListener('mousedown', (event) => {
+  if (event.composedPath()[0].tagName === 'SELECT') onClick(event);
+}, true);
 
 function everyField(root) {
   return [...root.querySelectorAll('*')].flatMap((el) => [
@@ -439,8 +496,46 @@ function everyField(root) {
   ]);
 }
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (message === 'fill') fill(everyField(document), 'button');
+// "Fill this page now" fills one form: the one the cursor is in, or else the only one there is.
+// A page can be made of several frames, and each only sees its own forms. So each frame
+// tells the pop-up what it has, and the pop-up picks one frame to fill.
+let lastFocus = 0;
+document.addEventListener('focusin', () => { lastFocus = Date.now(); }, true);
+
+function focusedForm() {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  if (!el || !(el.form || (el.matches(FIELDS) && (identify(el) || isOrdinaryBox(el))))) return null;
+  const form = formOf(el);
+  return kindsIn(form) >= (identify(el) ? 1 : 2) ? form : null;
+}
+
+function everyForm() {
+  const forms = [];
+  for (const [el] of identifyAll(everyField(document))) {
+    if (!forms.some(({ fields }) => fields.includes(el))) forms.push(formOf(el));
+  }
+  return forms;
+}
+
+const countFrames = (win) => Array.from({ length: win.length }, (_, i) => countFrames(win[i])).reduce((a, b) => a + b, 1);
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'fill') return;
+  const id = crypto.randomUUID();
+  const focused = focusedForm();
+  const forms = everyForm();
+  // A box on its own, such as a newsletter sign-up, only counts when there's no fuller form.
+  const full = forms.filter((form) => kindsIn(form) > 1);
+  port.onMessage.addListener(async (message) => {
+    if (message.id !== id) return;
+    const form = { focused, full: full[0], small: forms[0] }[message.which];
+    port.postMessage({ id, filled: await fill(form, 'button') });
+  });
+  port.postMessage({
+    id, focused: focused && lastFocus, full: full.length, small: forms.length - full.length,
+    ...(window === top && { frames: countFrames(window), inFrame: /^I?FRAME$/.test(document.activeElement?.tagName) }),
+  });
 });
 
 for (const type of ['input', 'change']) {

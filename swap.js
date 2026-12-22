@@ -37,7 +37,8 @@ function addressBlock(el, found) {
   return block;
 }
 
-function swap(el, list, index, profile, found, format) {
+function swap(el, list, index, profile, { fields, around }, format) {
+  const found = identifyAll(around);
   const details = detailsFor(profile, { ...chosen, [list]: index });
   let targets = [[el, identify(el)]];
   if (list === 'addresses') targets = addressBlock(el, found);
@@ -48,6 +49,7 @@ function swap(el, list, index, profile, found, format) {
   }
   const dialBox = list === 'phones' && partnerOf(el, found, 'dial');
   if (dialBox) targets.unshift([dialBox, 'dial']);
+  targets = targets.filter(([field]) => fields.includes(field)); // never another form
   chosen[list] = index;
   for (const [field, kind] of targets) {
     const value = valueFor(kind, field, details, found, format);
@@ -88,12 +90,12 @@ function choicesFor(el, kind, list, profile, found) {
   });
 }
 
-async function showSwapper(el, fields) {
+async function showSwapper(el, form) {
   const kind = identify(el);
   const list = LISTS[kind];
   if (!list || el.tagName === 'SELECT') return;
   const profile = await loadProfile();
-  const options = profile ? choicesFor(el, kind, list, profile, identifyAll(fields)) : [];
+  const options = profile ? choicesFor(el, kind, list, profile, identifyAll(form.around)) : [];
   if (options.length < 2) return;
   if (swapper?.el === el || el.getRootNode().activeElement !== el) return;
   closeSwapper();
@@ -142,10 +144,10 @@ async function showSwapper(el, fields) {
   };
 
   const pick = ({ index, format }) => {
-    const found = identifyAll(fields);
     closeSwapper();
-    swap(el, list, index, profile, found, format);
+    swap(el, list, index, profile, form, format);
     el.focus();
+    showSwapper(el, form); // so I can change my mind
   };
 
   const openList = () => {
@@ -192,5 +194,6 @@ async function showSwapper(el, fields) {
     event.stopImmediatePropagation();
     closeSwapper();
     el.focus();
+    showSwapper(el, form);
   }, on);
 }
