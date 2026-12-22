@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Simple Form Filler",
-  "version": "1.8",
+  "version": "1.8.1",
   "description": "One click fills in your name, birth date, email, phone and address on forms.",
   "icons": {
     "16": "icons/icon-16.png",

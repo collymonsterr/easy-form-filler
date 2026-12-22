@@ -36,7 +36,8 @@ Nothing opens until you click the icon, so it stays out of the way of Chrome's o
 - **Copes with awkward forms**, including drop-down menus and badly labelled boxes.
 - **Works with addresses from any country.** Pick yours from a searchable list, and it's matched to however the form writes it.
 - **Gets the phone number right.** Save your country code once. Forms get your local number, the international one, or the two parts split, depending on what they ask for.
-- **Waits for your click.** Opening a page never gives your details away.
+- **Waits for your click.** Opening a page never fills anything in, and nor does the page moving the cursor into a box, or you pressing Tab.
+- **Fills one form at a time.** Click a box in one form and any others on the page stay as they are.
 - **Leaves things alone** when it should: passwords, bank cards, and anything you've already typed.
 
 ## Install it
@@ -72,7 +73,8 @@ Use **+ Another** to add a second email, phone or address. The first one is alwa
 ## If a form doesn't fill in
 
 - Refresh the page and click a box again.
-- Click the icon, then **Fill this page now**.
+- Click the icon, then **Fill this page now**. It fills the form your cursor is in, or the only one on the page, and tells you how many boxes it filled. If there's more than one form, it asks you to click a box in the one you want.
+- If only one box or part of a form fills in, the page didn't make clear which boxes belong together. Click a box in the next part to carry on.
 - If another autofill app pops up over the box, try turning off form filling in that app.
 - Still stuck? [Tell me which site it was](https://github.com/collymonsterr/simple-form-filler/issues). Please don't include your personal details, because anyone can read what's posted there.
 
@@ -81,6 +83,7 @@ Always look over a form before you send it, especially the birth date. It's fill
 ## Your privacy
 
 - Your details are saved in Chrome on your own computer. The extension doesn't send them anywhere, and there's no account and no tracking.
+- Your details only go into a form after you click one of its boxes or click **Fill this page now**.
 - Once a form is filled in, that website can see what's in it, just as if you'd typed it.
 - Chrome warns that the extension can read and change data on websites. It needs that to find the boxes and fill them in.
 - This isn't a password manager. Don't use it to store passwords or card numbers.
