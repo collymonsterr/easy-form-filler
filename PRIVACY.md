@@ -16,6 +16,8 @@ Only for filling in forms, and only when you do one of these:
 - **Click "Fill this page now".** The extension fills in the form your cursor is in, or the only form it can find. If it can't tell which form you mean, it fills in nothing and asks you to click a box.
 - **Pick another email, phone or address** from the small blue icon on a box. The extension changes the boxes in that form that go with your choice.
 
+From version 1.8.2, it also skips boxes it can tell are hidden from you, and "Fill this page now" leaves alone any form that another website shows inside the page, unless you've clicked a box in it. A dishonest website may still find a way to hide a box, so only fill in forms on websites you trust.
+
 ## Who can see it
 - The extension doesn't send your details to the developer or to any other company. It has no tracking, analytics or advertising.
 - When you fill in a form, that website can see what's in it, just as if you had typed it yourself.

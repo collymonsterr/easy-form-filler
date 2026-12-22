@@ -49,7 +49,9 @@ function swap(el, list, index, profile, { fields, around }, format) {
   }
   const dialBox = list === 'phones' && partnerOf(el, found, 'dial');
   if (dialBox) targets.unshift([dialBox, 'dial']);
-  targets = targets.filter(([field]) => fields.includes(field)); // never another form
+  // Never another form, or a box I can't see.
+  const fillable = fillableWith(el, fields);
+  targets = targets.filter(([field]) => field === el || fillable.has(field));
   chosen[list] = index;
   for (const [field, kind] of targets) {
     const value = valueFor(kind, field, details, found, format);
