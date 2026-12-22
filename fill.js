@@ -3,7 +3,7 @@
 
 const AUTOCOMPLETE = {
   'name': 'full', 'given-name': 'first', 'family-name': 'last', 'email': 'email',
-  'tel': 'phone', 'tel-national': 'phone', 'street-address': 'street',
+  'tel': 'phone', 'tel-national': 'phone', 'tel-country-code': 'dial', 'street-address': 'street',
   'address-line1': 'line1', 'address-line2': 'line2', 'address-level2': 'city',
   'address-level1': 'county', 'postal-code': 'postcode',
   'country': 'country', 'country-name': 'country',
@@ -15,23 +15,17 @@ const SKIP = /\b(card|cc|cvv|cvc|iban|sort code|account (number|name)|password|p
 // Checked in order, so the specific ones come first.
 const RULES = [
   ['email', /\be ?mails?\b/],
-  ['postcode', /\b(eir ?code|post(al)? ?code|zip( ?code)?|postal)\b/],
+  ['postcode', /\b(eir ?code|post(al)? ?code|zip( ?code)?|pin ?code|postal)\b/],
   ['phone', /\b(tele?phone|phone|mobile|cell|tel)\b/],
   ['first', /\b(first ?name|given ?name|fore ?name|f ?name)\b/],
   ['last', /\b(last ?name|family ?name|sur ?name|l ?name)\b/],
   ['line2', /\b(address ?(line ?)?(2|two)|line ?(2|two)|street ?2|apartment|apt|suite|flat)\b/],
   ['line1', /\b(address ?(line ?)?(1|one)|line ?(1|one)|street ?1|street( address)?)\b/],
-  ['city', /\b(city|town|locality|suburb)\b/],
-  ['county', /\b(county|state|province|region)\b/],
+  ['city', /\b(city|town|locality|suburb|municipality)\b/],
+  ['county', /\b(county|state|province|region|prefecture|emirate|canton|territory)\b/],
   ['country', /\bcountry\b/],
   ['street', /\baddress\b/],
   ['full', /\b(full ?name|your name|contact name|customer name|name)\b/],
-];
-
-const COUNTRY_ALIASES = [
-  ['united kingdom', 'uk', 'gb', 'gbr', 'great britain', 'england', 'scotland', 'wales', 'northern ireland'],
-  ['united states', 'united states of america', 'usa', 'us'],
-  ['ireland', 'republic of ireland', 'ie', 'irl'],
 ];
 
 const FIELDS = 'input, select, textarea';
@@ -136,6 +130,33 @@ function birthValue(kind, el, birth) {
   return [format[1], format[3], format[4]].map(piece).join(format[2]);
 }
 
+// The country code of a phone number can have its own box, usually a drop-down like "+44".
+const DIAL_WORDS = /\b(dial(l?ing)? code|(country )?calling code|phone (country( code)?|prefix)|country (phone|dial(l?ing)?) (code|prefix))\b/;
+
+function optionDial(option) {
+  const shown = /\+\s?(\d[\d -]*)/.exec(`${option.text} ${option.value}`)?.[1] || /^(00)?(\d{1,4})$/.exec(option.value)?.[2];
+  return digitsOf(shown);
+}
+
+function optionCountry(option) {
+  return [option.text, option.value].map((s) => findCountry(s.replace(/[\d+]/g, ''))).find(Boolean);
+}
+
+function isDialBox(el) {
+  if (el.tagName === 'SELECT') {
+    const withCode = [...el.options].filter((o) => /\+\s?\d/.test(`${o.text} ${o.value}`)
+      && COUNTRIES.some((c) => c.dial && (c.dial === optionDial(o) || /^1\d{3}$/.test(optionDial(o)))));
+    if (withCode.length && withCode.length >= el.options.length / 2) return true;
+  }
+  const own = [labelText(el) || nearbyText(el), el.getAttribute('aria-label'), el.name, el.id].map(words);
+  if (own.some((clue) => DIAL_WORDS.test(clue))) return true;
+  // A plain "Country code" means the phone's, if there's a phone box and no countries to pick from.
+  if (!own.some((clue) => /^country code$/.test(clue))) return false;
+  if (el.tagName === 'SELECT') return [...el.options].some((o) => optionDial(o));
+  return [...(el.form || el.getRootNode()).querySelectorAll('input')]
+    .some((f) => f !== el && (f.type === 'tel' || /\b(tele?phone|phone|mobile)\b/.test(words(`${labelText(f)} ${f.name} ${f.id}`))));
+}
+
 function identify(el) {
   if (!el.matches?.('input, select, textarea')) return null;
   if (el.disabled || el.readOnly) return null;
@@ -145,8 +166,10 @@ function identify(el) {
 
   const tokens = (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/);
   const known = tokens.map((t) => AUTOCOMPLETE[t]).find(Boolean);
-  if (known) return known;
+  if (known) return known === 'country' && isDialBox(el) ? 'dial' : known;
   if (tokens.some((t) => /^(cc-|tel-|honorific-|additional-name|nickname|address-line3|address-level[34]|one-time-code|new-password|current-password|bday|organization)/.test(t))) return null;
+
+  if (isDialBox(el)) return 'dial';
 
   // What a person would read first, then the code names behind the box.
   // An example like "name@example.com" means email, not name.
@@ -173,48 +196,144 @@ function isVisible(el) {
   return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 }
 
-function valueFor(kind, el, details, kindsPresent) {
+const NO_CODE = /\b(without|no|not|exclud\w*|omit) (the |your |a |any )?(country|international|dial\w*) ?(code|prefix)?\b/;
+const WANTS_CODE = /\+\s?[\d(]|\+ ?(country|code)|country code|international (format|number)|e\.?164/;
+// These phone boxes come with a flag menu, and pick the right flag from a number with its code.
+const FLAG_BOX = '.iti, .intl-tel-input, .react-tel-input, .PhoneInput, .vue-tel-input';
+// Endings such as .io and .tv belong to countries, but any website uses them.
+const ANY_COUNTRY = ['io', 'co', 'ai', 'me', 'tv', 'to', 'ly', 'fm', 'gg', 'im', 'sh', 'cc', 'ws', 'la', 'gl', 'ac', 'so', 'st', 'vc', 'gd', 'ms', 'nu', 'pw', 'sc', 'tk', 'am'];
+
+// The phone's country code box is just before the number, or just after it.
+function partnerOf(el, found, kind) {
+  const i = found.findIndex(([f]) => f === el);
+  const [before, after, next] = [found[i - 1], found[i + 1], found[i + 2]];
+  if (kind === 'dial') {
+    if (before?.[1] === 'dial') return before[0];
+    return after?.[1] === 'dial' && next?.[1] !== 'phone' ? after[0] : null;
+  }
+  if (after?.[1] === 'phone') return after[0];
+  return before?.[1] === 'phone' ? before[0] : null;
+}
+
+function dialShows(el, country) {
+  if (el.tagName !== 'SELECT') return digitsOf(el.value) === country.dial;
+  const option = el.selectedOptions[0];
+  return !!option && (optionDial(option) === country.dial || optionCountry(option) === country);
+}
+
+// The country this form is for, going by its country box or else its web address.
+function formCountry(found) {
+  const el = found.find(([, kind]) => kind === 'country')?.[0];
+  const shown = el && (el.tagName === 'SELECT' ? el.selectedOptions[0] && optionCountry(el.selectedOptions[0]) : findCountry(el.value));
+  if (shown) return shown;
+  const ending = location.hostname.split('.').pop();
+  return ending.length === 2 && !ANY_COUNTRY.includes(ending) ? findCountry(ending) : null;
+}
+
+function phoneFormat(el, phone, found) {
+  const dialBox = partnerOf(el, found, 'dial');
+  if (dialBox) return dialShows(dialBox, phone.country) ? 'bare' : 'international';
+  const describedBy = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)
+    .map((id) => el.getRootNode().getElementById?.(id)?.textContent);
+  const hint = [labelText(el) || nearbyText(el), el.placeholder, el.title, el.getAttribute('aria-label'), ...describedBy].join(' ').toLowerCase();
+  if (NO_CODE.test(hint)) return 'local';
+  if (WANTS_CODE.test(hint) || /^\+\d{0,3}\s*$/.test(el.value) || el.closest(FLAG_BOX)) return 'international';
+  const country = formCountry(found);
+  return country && country.dial !== phone.country.dial ? 'international' : 'local';
+}
+
+function phoneValue(el, phone, found, format) {
+  const compact = (s) => s.replace(/[^\d+]/g, '');
+  const fits = (s) => {
+    if (el.maxLength > 0 && s.length > el.maxLength) return false;
+    try {
+      return !el.pattern || new RegExp(`^(?:${el.pattern})$`).test(s);
+    } catch {
+      return true;
+    }
+  };
+  if (!phone.country) return fits(phone.typed) ? phone.typed : compact(phone.typed);
+  const wanted = format || phoneFormat(el, phone, found);
+  const ways = {
+    local: [phone.local, compact(phone.local)],
+    international: [phone.international, compact(phone.international), digitsOf(phone.international)],
+    bare: [phone.bare, compact(phone.bare)],
+  };
+  const other = wanted === 'international' || wanted === 'bare' ? 'local' : 'international';
+  return [...ways[wanted], ...(format ? [] : ways[other])].find(fits) || compact(phone[wanted]);
+}
+
+// format: 'local' or 'international', when I've picked how to write a phone number
+function valueFor(kind, el, details, found, format) {
   const join = (parts, sep) => parts.filter(Boolean).join(sep);
+  const has = (wanted) => found.some(([, k]) => k === wanted);
   if (kind.startsWith('birth')) return details.birth && birthValue(kind, el, details.birth);
   if (kind === 'full') {
     // A plain "Name" box next to a "Last name" box means first name.
-    return kindsPresent.has('last') && !kindsPresent.has('first')
-      ? details.first : join([details.first, details.last], ' ');
+    return has('last') && !has('first') ? details.first : join([details.first, details.last], ' ');
   }
   if (kind === 'street') {
-    if (!kindsPresent.has('city') && !kindsPresent.has('postcode')) {
+    if (!has('city') && !has('postcode')) {
       return join([details.line1, details.line2, details.city, details.county, details.postcode],
         el.tagName === 'TEXTAREA' ? '\n' : ', ');
     }
-    return kindsPresent.has('line2') ? details.line1
+    return has('line2') ? details.line1
       : join([details.line1, details.line2], el.tagName === 'TEXTAREA' ? '\n' : ', ');
   }
-  if (kind === 'phone' && details.phone) {
-    const compact = details.phone.replace(/[^\d+]/g, '');
-    const tooLong = el.maxLength > 0 && details.phone.length > el.maxLength;
-    const wrongFormat = el.pattern && !new RegExp(`^(?:${el.pattern})$`).test(details.phone);
-    return tooLong || wrongFormat ? compact : details.phone;
+  if (kind === 'phone') return details.phone && phoneValue(el, details.phone, found, format);
+  if (kind === 'dial') return details.phone?.country && `+${details.phone.country.dial}`;
+  // A box with room for 2 or 3 letters wants the short code.
+  const room = el.tagName === 'INPUT' && el.maxLength > 0 ? el.maxLength : Infinity;
+  if (kind === 'country' && room < 4) {
+    const country = findCountry(details.country);
+    return (room === 3 ? country?.code3 : country?.code) || details.country;
+  }
+  if (kind === 'county' && room < 4) {
+    return findRegion(details.county, findCountry(details.country))?.code || details.county;
   }
   return details[kind];
 }
 
-function setValue(el, value, exact = false) {
-  if (exact) {
+// Everything a drop-down might call this, best first.
+function otherNames(kind, value, details) {
+  if (kind === 'country') {
+    const country = findCountry(value);
+    if (!country) return [value];
+    let translated = '';
+    try {
+      translated = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(country.code);
+    } catch { /* the page names a language that doesn't exist */ }
+    return [value, country.name, country.code, country.code3, translated, ...country.others];
+  }
+  const country = findCountry(details.country);
+  const region = kind === 'county' && findRegion(value, country);
+  return region ? [value, region.name, region.code, `${country.code} ${region.code}`] : [value];
+}
+
+function setValue(el, value, kind, details) {
+  if (kind.startsWith('birth')) {
     putValue(el, value);
     return true;
   }
   if (el.tagName === 'SELECT') {
-    const wanted = words(value);
-    const group = COUNTRY_ALIASES.find((g) => g.includes(wanted)) || [wanted];
-    // "Co. Wexford" and "County Wexford" both count as "Wexford".
-    const plain = (text) => words(text).replace(/^(co|county) /, '');
-    const names = [wanted, ...group].map(plain);
-    const option = names.map((n) => [...el.options]
-      .find((o) => !o.disabled && (plain(o.text) === n || plain(o.value) === n))).find(Boolean);
+    const options = [...el.options].filter((o) => !o.disabled);
+    let option;
+    if (kind === 'dial') {
+      const { country } = details.phone;
+      const sameDial = options.filter((o) => optionDial(o) === country.dial);
+      option = options.find((o) => optionCountry(o) === country)
+        || sameDial.find((o) => MAIN_FOR_DIAL.includes(optionCountry(o)?.code)) || sameDial[0];
+    } else {
+      // "Co. Durham" and "County Durham" both count as "Durham".
+      const short = (text) => plain(text).replace(/^(co|county) /, '');
+      option = otherNames(kind, value, details).map(short).filter(Boolean)
+        .map((n) => options.find((o) => short(o.text) === n || short(o.value) === n)).find(Boolean);
+    }
     if (!option) return false;
     value = option.value;
   } else if (el.maxLength > 0 && value.length > el.maxLength) {
-    return false; // Better empty than cut short.
+    if (kind !== 'dial' || value.length - 1 > el.maxLength) return false; // Better empty than cut short.
+    value = value.slice(1); // "44" where "+44" doesn't fit
   }
   putValue(el, value);
   return true;
@@ -243,21 +362,30 @@ function isEmpty(el) {
 let chosen = {};
 let chosenFor = '';
 
-const filledEntries = (list) => list.filter(({ name, ...rest }) => Object.values(rest).some(Boolean));
+// A phone's country code alone doesn't count.
+const filledEntries = (list) => list.filter(({ name, code, ...rest }) => Object.values(rest).some(Boolean));
 
 function detailsFor(profile, picks) {
   const pick = (list) => {
     const entries = filledEntries(profile[list]);
     return entries[picks[list] || 0] || entries[0] || {};
   };
+  const address = pick('addresses');
   return {
-    ...pick('addresses'), first: profile.first, last: profile.last, birth: birthDate(profile.birth),
-    email: pick('emails').value, phone: pick('phones').value,
+    ...address, first: profile.first, last: profile.last, birth: birthDate(profile.birth),
+    email: pick('emails').value, phone: readPhone(pick('phones'), address.country),
   };
 }
 
 const identifyAll = (fields) => fields.filter(isVisible)
   .map((el) => [el, identify(el)]).filter(([, kind]) => kind);
+
+// A country code goes with its number: once there's a number, it stays as it is.
+function needsFilling(el, kind, found) {
+  if (kind === 'phone' && /^\+\d{0,3}\s*$/.test(el.value)) return true; // only a "+44" to start me off
+  const phone = kind === 'dial' && partnerOf(el, found, 'phone');
+  return phone ? !editedByMe.has(el) && needsFilling(phone, 'phone', found) : isEmpty(el);
+}
 
 // how: 'click' (I clicked a box) or 'button' (Fill this page now)
 async function fill(fields, how) {
@@ -269,12 +397,13 @@ async function fill(fields, how) {
   }
   const details = detailsFor(profile, chosen);
   const found = identifyAll(fields);
-  const kindsPresent = new Set(found.map(([, kind]) => kind));
-  for (const [el, kind] of found) {
-    if (!isEmpty(el)) continue;
+  // Phones go last, because the country and code boxes decide how the number is written.
+  const inOrder = [...found.filter(([, kind]) => kind !== 'phone'), ...found.filter(([, kind]) => kind === 'phone')];
+  for (const [el, kind] of inOrder) {
+    if (!needsFilling(el, kind, found)) continue;
     if (how !== 'button' && editedByMe.has(el)) continue;
-    const value = valueFor(kind, el, details, kindsPresent);
-    if (value) setValue(el, value, kind.startsWith('birth'));
+    const value = valueFor(kind, el, details, found);
+    if (value) setValue(el, value, kind, details);
   }
 }
 

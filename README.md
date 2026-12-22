@@ -22,7 +22,7 @@ Type your details in once. After that, click any box on a form and the rest fill
 
 ## More than one address? No problem
 
-Save a second email, phone or address, and a small blue icon appears on the corner of that box when you click into it. Click the icon and pick another. Swap just the phone number, just the email, or the whole address.
+Save a second email, phone or address, and a small blue icon appears on the corner of that box when you click into it. Click the icon and pick another. Swap just the phone number, just the email, or the whole address. If you've added your phone's country code, you can also switch between the local and international number.
 
 | Click the little icon | Pick another |
 |---|---|
@@ -33,7 +33,9 @@ Nothing opens until you click the icon, so it stays out of the way of Chrome's o
 ## What it does
 
 - **Fills in** your name, birth date, email, phone and address.
-- **Copes with awkward forms**, including drop-down menus, badly labelled boxes, and Eircodes as well as postcodes.
+- **Copes with awkward forms**, including drop-down menus and badly labelled boxes.
+- **Works with addresses from any country.** Pick yours from a searchable list, and it's matched to however the form writes it.
+- **Gets the phone number right.** Save your country code once. Forms get your local number, the international one, or the two parts split, depending on what they ask for.
 - **Waits for your click.** Opening a page never gives your details away.
 - **Leaves things alone** when it should: passwords, bank cards, and anything you've already typed.
 
