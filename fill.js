@@ -192,8 +192,115 @@ function identify(el) {
 function isVisible(el) {
   const box = el.getBoundingClientRect();
   if (box.width < 8 || box.height < 8) return false;
+  const { scrollX, scrollY } = el.ownerDocument.defaultView;
   if (box.right + scrollX <= 0 || box.bottom + scrollY <= 0) return false;
   return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+}
+
+// isVisible is enough to work out what a form asks for. Before anything goes into a box, canSee
+// also makes sure it isn't hidden by a trick: I must be able to see it now, or by scrolling down.
+const parentOf = (el) => el.assignedSlot || el.parentElement || el.getRootNode().host;
+
+function alphaOf(color) {
+  const alpha = /\/\s*([\d.]+)(%?)\s*\)$/.exec(color) || /^rgba\(.*,\s*([\d.]+)(%?)\)$/.exec(color);
+  return alpha ? alpha[1] / (alpha[2] ? 100 : 1) : 1;
+}
+
+function isFaint(el) {
+  const style = getComputedStyle(el);
+  if (alphaOf(style.webkitTextFillColor) < 0.2 || parseFloat(style.fontSize) < 5) return true;
+  let opacity = 1;
+  for (let node = el; node; node = parentOf(node)) {
+    const { opacity: own, filter } = getComputedStyle(node);
+    opacity *= own * (/opacity\(([\d.]+)\)/.exec(filter)?.[1] ?? 1);
+  }
+  return opacity < 0.2;
+}
+
+// A label sitting on top of its box, as some designs have, doesn't hide it.
+function isLabelOver(top, el) {
+  const label = top.closest('label');
+  return label?.control === el && !top.contains(el)
+    && [top, label].every((part) => alphaOf(getComputedStyle(part).backgroundColor) < 0.2);
+}
+
+// What's on top at points spread over the box. 'off' means none of it is on the screen.
+// "el" can be a frame in the page around this one, so use its own window.
+function whatShows(el) {
+  const { innerWidth, innerHeight } = el.ownerDocument.defaultView;
+  const box = el.getBoundingClientRect();
+  const root = el.getRootNode();
+  const scrollers = [];
+  for (let node = parentOf(el); node; node = parentOf(node)) {
+    if (/auto|scroll/.test(getComputedStyle(node).overflowY) && !node.matches('html, body')) scrollers.push(node.getBoundingClientRect());
+  }
+  const tops = [0.05, 0.3, 0.5, 0.7, 0.95].flatMap((x) => [0.25, 0.5, 0.75].map((y) => [box.left + box.width * x, box.top + box.height * y]))
+    .filter(([x, y]) => x >= 0 && y >= 0 && x < innerWidth && y < innerHeight
+      && scrollers.every((part) => x >= part.left && x < part.right && y >= part.top && y < part.bottom))
+    .map(([x, y]) => root.elementFromPoint(x, y));
+  if (!tops.length) return 'off';
+  const mine = tops.filter((top) => top && (el.contains(top) || isLabelOver(top, el)));
+  if (mine.length >= tops.length / 4) return 'shown';
+  // A sticky header or cookie bar only covers it until I scroll.
+  const spare = el.ownerDocument.documentElement.scrollHeight - innerHeight;
+  const underBar = tops.filter((top) => !mine.includes(top)).every((top) => {
+    for (let node = top; node; node = parentOf(node)) {
+      if (/fixed|sticky/.test(getComputedStyle(node).position)) return !node.contains(el) && node.offsetHeight <= Math.min(spare, innerHeight / 2);
+    }
+    return false;
+  });
+  return underBar ? 'off' : 'covered';
+}
+
+// Whether scrolling down, in the page or in a scrolling part of it, would bring the box into view.
+function canScrollTo(el) {
+  const { body, documentElement: page, defaultView: { innerWidth, innerHeight, scrollX, scrollY } } = el.ownerDocument;
+  // The page's own scrolling is set on <html>, or on <body> if <html> doesn't say.
+  const pageScroller = getComputedStyle(page).overflowY === 'visible' && body ? body : page;
+  let { left, right, top, bottom } = el.getBoundingClientRect();
+  let position = 'static';
+  for (let node = el; node && node !== page; node = parentOf(node)) {
+    const style = getComputedStyle(node);
+    if (style.clipPath !== 'none' || style.clip !== 'auto') return false; // it might be cut away
+    const holds = position !== 'absolute' || style.position !== 'static' || style.transform !== 'none';
+    const clips = style.overflowY !== 'visible' || style.overflowX !== 'visible' || /paint|strict|content/.test(style.contain);
+    if (node !== el && node !== pageScroller && holds && clips) {
+      const part = node.getBoundingClientRect();
+      if (right <= part.left || left >= part.right || part.width < 8 || part.height < 8) return false;
+      if (/auto|scroll/.test(style.overflowY)) {
+        if (bottom <= part.top - node.scrollTop) return false;
+        ({ left, right, top, bottom } = part); // it's reached by scrolling this part
+      } else if (bottom <= part.top || top >= part.bottom) return false;
+    }
+    if (style.position === 'fixed') return right > 0 && bottom > 0 && left < innerWidth && top < innerHeight;
+    if (holds) position = style.position;
+  }
+  if (right + scrollX <= 0 || left + scrollX >= page.clientWidth || bottom + scrollY <= 0) return false;
+  return top < innerHeight || !/hidden|clip/.test(getComputedStyle(pageScroller).overflowY);
+}
+
+function canSee(el) {
+  if (!isVisible(el) || isFaint(el)) return false;
+  const shows = whatShows(el);
+  return shows === 'shown' || (shows === 'off' && canScrollTo(el));
+}
+
+// The boxes that can be filled together with "start". A box more than a screen away from
+// all the others could be there to stay unnoticed, so it waits for a click of its own.
+function fillableWith(start, fields) {
+  const rest = new Map(fields.filter((f) => f.matches(FIELDS) && canSee(f)).map((f) => [f, f.getBoundingClientRect()]));
+  const reached = new Set();
+  const next = [start?.getBoundingClientRect() || rest.values().next().value];
+  while (next.length && next[0]) {
+    const from = next.pop();
+    for (const [f, box] of rest) {
+      if (box.top - from.bottom > innerHeight || from.top - box.bottom > innerHeight) continue;
+      reached.add(f);
+      next.push(box);
+      rest.delete(f);
+    }
+  }
+  return reached;
 }
 
 const NO_CODE = /\b(without|no|not|exclud\w*|omit) (the |your |a |any )?(country|international|dial\w*) ?(code|prefix)?\b/;
@@ -389,7 +496,7 @@ function needsFilling(el, kind, found) {
 
 // Fills the boxes in "fields" and returns how many it filled. "around" is explained at formOf.
 // how: 'click' (I clicked a box) or 'button' (Fill this page now)
-async function fill({ fields, around }, how) {
+async function fill({ fields, around, start }, how) {
   const profile = await loadProfile();
   if (!profile) return 0;
   if (chosenFor !== location.pathname) { // a new page goes back to the defaults
@@ -398,11 +505,12 @@ async function fill({ fields, around }, how) {
   }
   const details = detailsFor(profile, chosen);
   const found = identifyAll(around);
+  const fillable = fillableWith(start, fields);
   let filled = 0;
   // Phones go last, because the country and code boxes decide how the number is written.
   const inOrder = [...found.filter(([, kind]) => kind !== 'phone'), ...found.filter(([, kind]) => kind === 'phone')];
   for (const [el, kind] of inOrder) {
-    if (!fields.includes(el) || !needsFilling(el, kind, found)) continue;
+    if (!fillable.has(el) || !needsFilling(el, kind, found)) continue;
     // The button refills a box I emptied, but a drop-down can't show whether I chose its first option.
     if (editedByMe.has(el) && (how !== 'button' || el.tagName === 'SELECT')) continue;
     const value = valueFor(kind, el, details, found);
@@ -443,8 +551,9 @@ function looksLikeTwoForms(part, known, buttons) {
 
 // The form a box is in. "fields" are the boxes that may be filled. "around" also has the ones next
 // to them, which only help to work out what to write: an Address box beside a City box leaves out the city.
+// "start" is the box itself.
 function formOf(el) {
-  if (el.form) return { fields: [...el.form.elements], around: [...el.form.elements] };
+  if (el.form) return { fields: [...el.form.elements], around: [...el.form.elements], start: el };
   const root = el.getRootNode();
   const edge = el.closest(EDGE);
   const nearby = (selector) => [...root.querySelectorAll(selector)].filter((f) => !f.form && f.closest(EDGE) === edge);
@@ -454,10 +563,10 @@ function formOf(el) {
   let fields = [el];
   for (let part = el.parentNode; part; part = part === edge ? null : part.parentNode) {
     const inside = all.filter((f) => part.contains(f));
-    if (looksLikeTwoForms(part, known, buttons)) return { fields, around: inside };
+    if (looksLikeTwoForms(part, known, buttons)) return { fields, around: inside, start: el };
     fields = inside;
   }
-  return { fields, around: fields };
+  return { fields, around: fields, start: el };
 }
 
 const kindsIn = ({ fields }) => new Set(identifyAll(fields).map(([, kind]) => kind)).size;
@@ -474,6 +583,7 @@ async function onClick(event) {
   const clicked = event.composedPath()[0];
   const el = clicked.closest?.('select') || clicked; // a menu that's always open reports the option
   if (!event.isTrusted || event.button !== 0) return;
+  if (el.matches?.(FIELDS)) clickedHere = true;
   const known = identify(el);
   if (!known && !isOrdinaryBox(el)) return;
   const form = formOf(el);
@@ -499,7 +609,10 @@ function everyField(root) {
 // "Fill this page now" fills one form: the one the cursor is in, or else the only one there is.
 // A page can be made of several frames, and each only sees its own forms. So each frame
 // tells the pop-up what it has, and the pop-up picks one frame to fill.
+// A frame from another website, such as an advert, can't tell whether the page is hiding it.
+// So it's only filled if I've clicked one of its boxes.
 let lastFocus = 0;
+let clickedHere = false;
 document.addEventListener('focusin', () => { lastFocus = Date.now(); }, true);
 
 function focusedForm() {
@@ -510,10 +623,23 @@ function focusedForm() {
   return kindsIn(form) >= (identify(el) ? 1 : 2) ? form : null;
 }
 
+// Frames from the same website can check all the way up.
+function frameShows() {
+  for (let win = window; win !== top; win = win.parent) {
+    let frame = null;
+    try {
+      frame = win.frameElement;
+    } catch { /* another website's */ }
+    if (!frame) return clickedHere;
+    if (!canSee(frame)) return false;
+  }
+  return true;
+}
+
 function everyForm() {
   const forms = [];
   for (const [el] of identifyAll(everyField(document))) {
-    if (!forms.some(({ fields }) => fields.includes(el))) forms.push(formOf(el));
+    if (!forms.some(({ fields }) => fields.includes(el))) forms.push({ ...formOf(el), start: null });
   }
   return forms;
 }
@@ -523,7 +649,8 @@ const countFrames = (win) => Array.from({ length: win.length }, (_, i) => countF
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name !== 'fill') return;
   const id = crypto.randomUUID();
-  const focused = focusedForm();
+  const usable = frameShows();
+  const focused = usable && focusedForm();
   const forms = everyForm();
   // A box on its own, such as a newsletter sign-up, only counts when there's no fuller form.
   const full = forms.filter((form) => kindsIn(form) > 1);
@@ -533,7 +660,8 @@ chrome.runtime.onConnect.addListener((port) => {
     port.postMessage({ id, filled: await fill(form, 'button') });
   });
   port.postMessage({
-    id, focused: focused && lastFocus, full: full.length, small: forms.length - full.length,
+    id, focused: focused && lastFocus,
+    ...(usable ? { full: full.length, small: forms.length - full.length } : { embedded: full.length }),
     ...(window === top && { frames: countFrames(window), inFrame: /^I?FRAME$/.test(document.activeElement?.tagName) }),
   });
 });

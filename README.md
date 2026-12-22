@@ -38,6 +38,7 @@ Nothing opens until you click the icon, so it stays out of the way of Chrome's o
 - **Gets the phone number right.** Save your country code once. Forms get your local number, the international one, or the two parts split, depending on what they ask for.
 - **Waits for your click.** Opening a page never fills anything in, and nor does the page moving the cursor into a box, or you pressing Tab.
 - **Fills one form at a time.** Click a box in one form and any others on the page stay as they are.
+- **Skips hidden boxes.** Before filling a box, it checks that you can see it, or could by scrolling down. That stops the common tricks for collecting details unseen, though no check can catch every one.
 - **Leaves things alone** when it should: passwords, bank cards, and anything you've already typed.
 
 ## Install it
@@ -74,7 +75,8 @@ Use **+ Another** to add a second email, phone or address. The first one is alwa
 
 - Refresh the page and click a box again.
 - Click the icon, then **Fill this page now**. It fills the form your cursor is in, or the only one on the page, and tells you how many boxes it filled. If there's more than one form, it asks you to click a box in the one you want.
-- If only one box or part of a form fills in, the page didn't make clear which boxes belong together. Click a box in the next part to carry on.
+- If only one box or part of a form fills in, the page didn't make clear which boxes belong together. Click a box in the next part to carry on. The same goes for a box that was covered by something, or a long way down the page.
+- If the form belongs to another website and is only shown inside the page, **Fill this page now** leaves it alone until you've clicked one of its boxes.
 - If another autofill app pops up over the box, try turning off form filling in that app.
 - Still stuck? [Tell me which site it was](https://github.com/collymonsterr/simple-form-filler/issues). Please don't include your personal details, because anyone can read what's posted there.
 

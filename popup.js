@@ -37,7 +37,7 @@ function chooseForm(answers) {
     if (having.length === 1 && having[0][which] === 1) return { id: having[0].id, which };
     if (having.length) return 'several';
   }
-  return 'none';
+  return answers.some((a) => a.embedded) ? 'embedded' : 'none';
 }
 
 async function fillPage() {
@@ -48,6 +48,7 @@ async function fillPage() {
   try {
     const choice = chooseForm(await askFrames(port));
     if (choice === 'none') return "Couldn't find a form to fill on this page.";
+    if (choice === 'embedded') return 'The form here belongs to another website. Click a box in it to fill it in.';
     if (choice === 'several') return 'There\'s more than one form here. Click a box in the one you want filled.';
     const filled = await new Promise((resolve, reject) => {
       port.onMessage.addListener((answer) => 'filled' in answer && resolve(answer.filled));
