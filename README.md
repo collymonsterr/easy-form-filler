@@ -91,5 +91,3 @@ Always look over a form before you send it, especially the birth date. It's fill
 ## Updating
 
 The Chrome Web Store version updates by itself, and your saved details stay as they are.
-
-If you installed it from this page before it was in the store, install the store version, add your details again, then remove the old copy at `chrome://extensions`. The two are separate, so your details don't carry across.
