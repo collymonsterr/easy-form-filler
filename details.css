@@ -11,9 +11,24 @@ legend { padding: 0; font-size: 12px; color: #555; }
         border: 0; border-radius: 6px; cursor: pointer; }
 .link { padding: 2px 0; font: 13px system-ui; color: #1a5fd0; background: none; border: 0; cursor: pointer; }
 .actions { display: flex; gap: 14px; justify-content: flex-end; margin: -4px 0 8px; }
+[hidden] { display: none !important; }
 details { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; }
 summary { cursor: pointer; }
 details[open] summary { margin-bottom: 8px; }
 p { margin: 8px 0 12px; font-size: 12px; color: #555; min-height: 15px; }
-#save { margin-top: 16px; }
+.row.phone { grid-template-columns: 104px 1fr; }
+.picker { position: relative; }
+/* Opens upwards, so it never runs off the bottom of the pop-up. */
+.picker ul { position: absolute; z-index: 2; right: 0; bottom: 100%; width: 230px; max-height: 190px;
+             margin: 0 0 -14px; padding: 4px; overflow: auto; list-style: none; box-sizing: border-box; background: #fff;
+             border: 1px solid #999; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.phone .picker ul { right: auto; left: 0; }
+.picker li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; font: 14px system-ui;
+             color: #222; border-radius: 5px; cursor: pointer; }
+.picker li:hover, .picker li[aria-selected="true"] { background: #e6eefb; }
+.picker li span, .picker li.none { color: #555; }
+/* Stays in view while the rest scrolls. */
+html:has(.save-bar) { scroll-padding-bottom: 90px; }
+.save-bar { position: sticky; z-index: 1; bottom: 0; margin-top: 12px; padding: 10px 0 1px; background: #fff; border-top: 1px solid #e3e3e3; }
+.save-bar p { margin: 5px 0; text-align: center; }
 .foot { text-align: center; }

@@ -1,4 +1,5 @@
 // What gets saved, shared by the pop-up and the form filler.
+// A phone is { code, value }: a country such as GB, or blank if it isn't known, and the number as typed.
 // The first email, phone and address in each list is the default.
 
 const ADDRESS_PARTS = ['line1', 'line2', 'city', 'county', 'postcode', 'country'];

@@ -1,4 +1,5 @@
-// With more than one email, phone or address saved, a small icon appears on the corner of
+// With more than one email, phone or address saved, or a phone number that can be
+// written with or without its country code, a small icon appears on the corner of
 // that box. Clicking the icon lists the others. Nothing opens until then, so it stays
 // out of the way of the browser's own suggestions.
 
@@ -36,8 +37,7 @@ function addressBlock(el, found) {
   return block;
 }
 
-function swap(el, list, index, profile, found) {
-  const kindsPresent = new Set(found.map(([, kind]) => kind));
+function swap(el, list, index, profile, found, format) {
   const details = detailsFor(profile, { ...chosen, [list]: index });
   let targets = [[el, identify(el)]];
   if (list === 'addresses') targets = addressBlock(el, found);
@@ -46,13 +46,15 @@ function swap(el, list, index, profile, found) {
     const before = el.value;
     targets = found.filter(([f, kind]) => f === el || (kind === 'email' && before && f.value === before));
   }
+  const dialBox = list === 'phones' && partnerOf(el, found, 'dial');
+  if (dialBox) targets.unshift([dialBox, 'dial']);
   chosen[list] = index;
   for (const [field, kind] of targets) {
-    const value = valueFor(kind, field, details, kindsPresent);
-    if (!value && kind === 'country') continue;
+    const value = valueFor(kind, field, details, found, format);
+    if (!value && (kind === 'country' || kind === 'dial')) continue;
     editedByMe.delete(field);
     // Clear anything that doesn't fit, so two addresses never get mixed.
-    if (!value || !setValue(field, value)) clearValue(field);
+    if (!value || !setValue(field, value, kind, details)) clearValue(field);
   }
 }
 
@@ -70,12 +72,28 @@ const SWAPPER_ICON = `<svg viewBox="0 0 128 128" aria-hidden="true"><rect x="4" 
   stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const NOUNS = { emails: 'email', phones: 'phone', addresses: 'address' };
 
+// What the list offers. A phone number with a country code can be written two ways.
+function choicesFor(el, kind, list, profile, found) {
+  return filledEntries(profile[list]).flatMap((entry, index) => {
+    const details = detailsFor(profile, { ...chosen, [list]: index });
+    const value = valueFor(kind, el, details, found);
+    const text = list === 'addresses'
+      ? [entry.line1, entry.city, entry.postcode].filter(Boolean).join(', ') || entry.country
+      : list === 'phones' ? value : entry.value;
+    const choice = { index, value, text };
+    if (list !== 'phones' || !details.phone.country || partnerOf(el, found, 'dial')) return [choice];
+    const others = ['local', 'international'].map((format) => ({ index, format, value: valueFor(kind, el, details, found, format) }))
+      .filter((other) => simplify(other.value) !== simplify(value) && !(el.maxLength > 0 && other.value.length > el.maxLength));
+    return [choice, ...others.map((other) => ({ ...other, text: other.value }))];
+  });
+}
+
 async function showSwapper(el, fields) {
   const kind = identify(el);
   const list = LISTS[kind];
   if (!list || el.tagName === 'SELECT') return;
   const profile = await loadProfile();
-  const options = profile ? filledEntries(profile[list]) : [];
+  const options = profile ? choicesFor(el, kind, list, profile, identifyAll(fields)) : [];
   if (options.length < 2) return;
   if (swapper?.el === el || el.getRootNode().activeElement !== el) return;
   closeSwapper();
@@ -123,31 +141,27 @@ async function showSwapper(el, fields) {
     set('top', below ? rect.bottom + 4 : rect.top - host.offsetHeight - 4);
   };
 
-  const pick = (index) => {
+  const pick = ({ index, format }) => {
     const found = identifyAll(fields);
     closeSwapper();
-    swap(el, list, index, profile, found);
+    swap(el, list, index, profile, found, format);
     el.focus();
   };
 
   const openList = () => {
-    const kindsPresent = new Set(identifyAll(fields).map(([, k]) => k));
     const box = document.createElement('div');
     box.className = 'list';
     let current = null;
-    const buttons = options.map((entry, i) => {
+    const buttons = options.map((choice, i) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = list === 'addresses'
-        ? [entry.line1, entry.city, entry.postcode].filter(Boolean).join(', ') || entry.country
-        : entry.value;
-      const value = valueFor(kind, el, detailsFor(profile, { [list]: i }), kindsPresent);
-      const inUse = el.value && simplify(value) === simplify(el.value);
+      button.textContent = choice.text;
+      const inUse = el.value && simplify(choice.value) === simplify(el.value);
       if (inUse) current ??= button;
       const tag = document.createElement('span');
       tag.textContent = (i === 0 ? 'Main' : '') + (inUse ? ' ✓' : '');
       button.append(tag);
-      button.addEventListener('click', (event) => event.isTrusted && pick(i));
+      button.addEventListener('click', (event) => event.isTrusted && pick(choice));
       return button;
     });
     box.append(...buttons);
