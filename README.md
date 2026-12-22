@@ -6,7 +6,7 @@
 
 **One click, and the form fills itself in.**
 
-[**Website**](https://collymonsterr.github.io/simple-form-filler/) · [**Download**](https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip) · [How to install](#install-it) · [Privacy](#your-privacy)
+[**Website**](https://collymonsterr.github.io/simple-form-filler/) · [**Add to Chrome**](https://chromewebstore.google.com/detail/simple-form-filler/peecbljmmimolpbfjbagkpkpekooapcc) · [How to install](#install-it) · [Privacy](#your-privacy)
 
 </div>
 
@@ -39,14 +39,19 @@ Nothing opens until you click the icon, so it stays out of the way of Chrome's o
 
 ## Install it
 
-It isn't in the Chrome Web Store, so there are a few extra steps. It takes about two minutes.
+**[Get it free from the Chrome Web Store](https://chromewebstore.google.com/detail/simple-form-filler/peecbljmmimolpbfjbagkpkpekooapcc)**, then click **Add to Chrome** and **Add extension**.
+
+A welcome page then opens and takes you through the rest.
+
+<details>
+<summary>Install it from this page instead (for developers)</summary>
 
 1. **[Download the zip file](https://github.com/collymonsterr/simple-form-filler/archive/refs/heads/main.zip)** and double-click it to unpack it.
 2. Move the `simple-form-filler-main` folder somewhere permanent, such as Documents. Chrome runs the extension from that folder, so don't move or delete it afterwards.
 3. In Chrome, go to `chrome://extensions` and switch on **Developer mode**, at the top right.
 4. Click **Load unpacked** and choose the `simple-form-filler-main` folder.
 
-A welcome page then opens and takes you through the rest.
+</details>
 
 ## Set it up
 
@@ -80,4 +85,6 @@ Always look over a form before you send it, especially the birth date. It's fill
 
 ## Updating
 
-Download the zip again and replace the files inside your existing folder. Then click the circular arrow on the Simple Form Filler card at `chrome://extensions`. **Don't click Remove**, because that deletes your saved details.
+The Chrome Web Store version updates by itself, and your saved details stay as they are.
+
+If you installed it from this page before it was in the store, install the store version, add your details again, then remove the old copy at `chrome://extensions`. The two are separate, so your details don't carry across.
