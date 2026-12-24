@@ -5,6 +5,16 @@ document.getElementById('practice').addEventListener('click', openPractice);
 // Someone who skipped the welcome page still gets to try it after their first save.
 afterSave = (firstTime) => firstTime && openPractice();
 
+document.getElementById('load-file').addEventListener('click', () => chrome.tabs.create({ url: 'load.html' }));
+document.getElementById('save-file').addEventListener('click', async () => {
+  const name = await saveToFile();
+  const copied = document.getElementById('copied');
+  copied.textContent = name
+    ? `Saved as ${name}, usually in Downloads. Anyone who opens it can read your details, so keep it somewhere private.`
+    : 'Add your details above first.';
+  copied.scrollIntoView({ block: 'nearest' });
+});
+
 // Asks every frame of the page what forms it has. The main one says how many frames there
 // are; some never answer, so don't wait long.
 function askFrames(port) {
