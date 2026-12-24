@@ -1,6 +1,6 @@
 # Privacy policy: Simple Form Filler
 
-Last updated: 22 December 2026
+Last updated: 24 December 2026
 
 Simple Form Filler is a Chrome extension that fills in online forms with details you've saved.
 
@@ -9,6 +9,8 @@ Only what you type into it: your name, birth date (optional), email addresses, p
 
 ## Where it's stored
 In Chrome's storage for this extension, on your own computer. There is no account, and the details are not specially encrypted, so anyone who can use your computer and Chrome profile may be able to see them.
+
+From version 1.9, you can also save a copy to a text file on your computer. This only happens when you click "Save my details to a file". The file isn't encrypted, so anyone who opens it can read your details. "Load from a file" reads only the file you choose.
 
 ## What it's used for
 Only for filling in forms, and only when you do one of these:
@@ -27,7 +29,7 @@ From version 1.8.2, it also skips boxes it can tell are hidden from you, and "Fi
 When you click a box or "Fill this page now", the extension looks at the labels, boxes and buttons on the page to work out which boxes belong together and what goes where. It also notes which boxes you've typed in, so it can leave them alone, and forgets that when you leave the page. This happens on your computer. Nothing about the pages you visit is saved or sent.
 
 ## Deleting your details
-Clear the boxes and click Save, or remove the extension from Chrome, which deletes everything it saved.
+Clear the boxes and click Save, or remove the extension from Chrome, which deletes everything it saved in Chrome. Any file you saved yourself stays on your computer until you delete it.
 
 ## Limited use
 The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.

@@ -71,6 +71,13 @@ Use **+ Another** to add a second email, phone or address. The first one is alwa
 
 <br clear="right">
 
+## Reinstalling, or moving to a new computer
+
+1. Click the Simple Form Filler icon, scroll to the bottom and click **Save my details to a file**. It goes to your Downloads folder.
+2. On the new copy, click **Load from a file** in the same place and choose that file. The welcome page has a link to do this too.
+
+Save the file **before** you remove the extension, because removing it deletes your details from Chrome. Anyone who opens the file can read it, so keep it somewhere private and delete it when you no longer need it.
+
 ## If a form doesn't fill in
 
 - Refresh the page and click a box again.

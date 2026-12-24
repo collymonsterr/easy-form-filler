@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Load your details</title>
+<link rel="icon" href="icons/icon-32.png">
+<link rel="stylesheet" href="details.css">
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui; color: #222; background: #eef1f5; }
+  main { max-width: 520px; margin: 32px auto; padding: 28px 32px; background: #fff; border: 1px solid #dde; border-radius: 14px; }
+  h1 { margin: 4px 0 8px; font-size: 24px; }
+  p { margin: 0 0 16px; font-size: 16px; color: #444; }
+  .good { padding: 10px 14px; font-size: 15px; color: #14532d; background: #e7f6ec; border-radius: 8px; }
+  .bad { padding: 10px 14px; font-size: 15px; color: #7a2e0b; background: #fdf0e7; border-radius: 8px; }
+  #replace button + button { margin-top: 8px; }
+</style>
+<main>
+  <img src="icons/icon-128.png" width="56" height="56" alt="">
+  <h1>Load your details</h1>
+  <div id="pick">
+    <p>Choose the file you saved earlier. Its name starts with <b>simple-form-filler-details</b>, and it's usually in your Downloads folder.</p>
+    <button id="choose" type="button" class="main">Choose the file</button>
+    <input id="file" type="file" accept=".txt,.json,text/plain" aria-label="Details file" hidden>
+  </div>
+  <p id="problem" class="bad" role="alert" style="margin-top: 16px" hidden></p>
+  <div id="replace" hidden>
+    <p>The file has <b id="found"></b>.</p>
+    <p>You already have details saved here. Loading the file replaces all of them.</p>
+    <button id="yes" type="button" class="main">Replace my details</button>
+    <button id="no" type="button" class="second">Keep what I have</button>
+  </div>
+  <div id="done" hidden>
+    <p id="loaded" class="good" role="status"></p>
+    <button id="practice" type="button" class="main">Try it on a practice form</button>
+  </div>
+</main>
+<script src="countries.js"></script>
+<script src="profile.js"></script>
+<script src="transfer.js"></script>
+<script src="load.js"></script>
+</html>
